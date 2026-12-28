@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brand Masters | Aaker Brand Equity Simulation</title>
+<style>
+:root{--navy:#14243a;--blue:#2356a6;--gold:#d6a83e;--ink:#172338;--muted:#66758a;--bg:#f3f6fb;--card:#fff;--green:#16845b;--red:#c44848}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(120deg,#14243a,#244d83);color:white;padding:28px 20px}
+.wrap{max-width:1100px;margin:auto;padding:0 18px}
+.kicker{color:#f2cb70;text-transform:uppercase;letter-spacing:2px;font-size:12px;font-weight:800}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.08;margin:8px 0}
+header p{color:#dce7f5;max-width:760px;margin:10px 0 0}
+main{padding:22px 0 50px}.grid{display:grid;grid-template-columns:1.6fr .8fr;gap:18px}
+.card{background:var(--card);border-radius:16px;padding:22px;box-shadow:0 5px 20px #20334d0d;border:1px solid #e6ebf2;margin-bottom:18px}
+h2{font-size:21px;margin:0 0 12px}h3{margin:0 0 8px;font-size:17px}
+.small{font-size:13px;color:var(--muted)}label{font-weight:700;font-size:14px;display:block;margin:12px 0 5px}
+input[type=text]{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font:inherit}
+button{border:0;border-radius:10px;padding:11px 16px;font-weight:750;cursor:pointer;background:var(--blue);color:#fff;font-size:14px}
+button:hover{filter:brightness(1.08)}button:disabled{opacity:.45;cursor:not-allowed}
+.secondary{background:#e9eef6;color:#23344e}.gold{background:#a87512}.danger{background:#9e3434}
+.pill{display:inline-block;padding:4px 9px;border-radius:30px;background:#edf3ff;color:#2356a6;font-size:12px;font-weight:800}
+.progress{height:9px;background:#e8edf4;border-radius:20px;overflow:hidden;margin:12px 0 18px}.bar{height:100%;background:linear-gradient(90deg,#2356a6,#48a5ce);width:0%;transition:width .25s}
+.question{font-size:19px;font-weight:800;margin:14px 0}
+.option{display:flex;gap:10px;align-items:flex-start;border:1px solid #dce3ed;border-radius:10px;padding:12px;margin:8px 0;cursor:pointer}
+.option:hover{background:#f6f9ff;border-color:#9ab6e5}.option input{margin-top:5px}
+.feedback{padding:12px;border-radius:10px;margin-top:12px;background:#eef7f2;border:1px solid #c8e8d7}
+.feedback.wrong{background:#fff1f0;border-color:#f0ceca}
+.statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#f4f7fb;padding:12px;border-radius:10px}.stat strong{display:block;font-size:24px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #e8edf3}th{color:var(--muted);font-size:12px;text-transform:uppercase}
+.round{padding:13px;border:1px solid #e1e7ef;border-radius:12px;margin:10px 0}.round p{margin:5px 0 10px}
+.hidden{display:none!important}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.certificate{border:7px double #c49a3b;padding:28px;text-align:center;background:#fffdf5}
+.certificate h2{font-family:Georgia,serif;color:#886018;font-size:28px}.certificate .name{font: bold 28px Georgia,serif;color:#172f55;border-bottom:1px solid #c9ad70;display:inline-block;padding:8px 20px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.card{padding:17px}.statrow{grid-template-columns:repeat(3,1fr)}}
+@media print{header,.no-print,footer{display:none!important}body{background:white}.card{box-shadow:none;border:0}.certificate{display:block!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="kicker">MBA Marketing • Interactive classroom simulation</div>
+<h1>BRAND MASTERS</h1>
+<div style="font-size:19px;font-weight:700;color:#f2cb70">The Aaker Brand Equity Challenge</div>
+<p>Build brand strength, make strategic decisions, test your knowledge and see your score. Complete the quiz and five business challenges to earn your place on the leaderboard.</p>
+</div></header>
+<main class="wrap">
+<div class="grid">
+<section>
+<div class="card" id="registration">
+<h2>Join the challenge</h2>
+<p class="small">Enter your details before starting. Use one submission per student or team.</p>
+<label for="player">Student name / Team name</label><input id="player" type="text" placeholder="e.g., Team Alpha">
+<label for="className">Class / Division (optional)</label><input id="className" type="text" placeholder="e.g., MBA Term 1 – Div A">
+<div class="actions"><button id="startBtn">Start the simulation →</button></div>
+</div>
+<div class="card hidden" id="game">
+<div class="pill" id="stagePill">ROUND 1 OF 6</div>
+<div class="progress"><div class="bar" id="progressBar"></div></div>
+<div class="small" id="stageLabel">Knowledge Check</div>
+<div id="stageContent"></div>
+<div class="actions" id="stageActions"></div>
+</div>
+<div class="card hidden" id="result">
+<h2>Challenge completed!</h2>
+<div class="statrow">
+<div class="stat"><span class="small">Total score</span><strong id="finalScore">0</strong><span class="small">/ 150</span></div>
+<div class="stat"><span class="small">Quiz score</span><strong id="quizScore">0</strong><span class="small">/ 100</span></div>
+<div class="stat"><span class="small">Decision score</span><strong id="decisionScore">0</strong><span class="small">/ 50</span></div>
+</div>
+<h3 style="margin-top:18px" id="rankText">Brand Strategist</h3>
+<p id="resultMessage"></p>
+<div class="actions no-print">
+<button onclick="showCertificate()">View certificate</button>
+<button class="secondary" onclick="window.print()">Print / Save result as PDF</button>
+<button class="secondary" onclick="downloadCSV()">Download class results (CSV)</button>
+<button class="secondary" onclick="location.reload()">New attempt</button>
+</div>
+</div>
+<div class="card hidden" id="certCard">
+<div class="certificate">
+<div style="letter-spacing:3px;color:#9a741f;font-weight:bold">CERTIFICATE OF ACHIEVEMENT</div>
+<h2>BRAND MASTERS CHAMPION</h2>
+<p>This certificate is proudly presented to</p>
+<div class="name" id="certName">Student / Team</div>
+<p>for completing the Aaker Brand Equity Challenge and demonstrating knowledge of brand strategy, customer value and competitive positioning.</p>
+<p style="font-weight:bold;color:#886018" id="certScore">Score: 0 / 150</p>
+<div style="display:flex;justify-content:space-between;margin-top:35px;font-size:13px"><span>Faculty Coordinator</span><span id="certDate"></span></div>
+</div>
+<div class="actions no-print"><button class="secondary" onclick="window.print()">Print certificate</button></div>
+</div>
+</section>
+<aside>
+<div class="card">
+<h2>Live performance</h2>
+<div class="statrow">
+<div class="stat"><span class="small">Your score</span><strong id="liveScore">0</strong></div>
+<div class="stat"><span class="small">Answered</span><strong id="answered">0</strong></div>
+<div class="stat"><span class="small">Progress</span><strong id="percent">0%</strong></div>
+</div>
+<p class="small" style="margin-top:12px">Your score updates as you answer. Final results appear after all six rounds.</p>
+</div>
+<div class="card">
+<h2>Aaker's five dimensions</h2>
+<ol style="padding-left:20px;margin-bottom:0">
+<li><b>Brand Loyalty</b> – repeat purchase and commitment</li>
+<li><b>Brand Awareness</b> – recognition and recall</li>
+<li><b>Perceived Quality</b> – customer's quality judgement</li>
+<li><b>Brand Associations</b> – meanings linked to the brand</li>
+<li><b>Proprietary Assets</b> – trademarks, patents and channel relationships</li>
+</ol>
+</div>
+<div class="card">
+<h2>Class leaderboard</h2>
+<p class="small">Scores submitted in this browser are ranked here. The instructor can export the results to CSV.</p>
+<div id="leaderboard"><p class="small">No completed attempts yet.</p></div>
+</div>
+<div class="card">
+<h2>How to play</h2>
+<ul class="small" style="padding-left:18px">
+<li>Answer 10 multiple-choice questions (10 points each).</li>
+<li>Complete five business decision challenges (10 points each).</li>
+<li>Read the feedback after every decision.</li>
+<li>Maximum score: 150 points.</li>
+<li>Submit from the same browser to appear on its leaderboard.</li>
+</ul>
+</div>
+</aside>
+</div>
+</main>
+<footer>Brand Masters • Learning simulation based on David Aaker's Brand Equity Model • Educational use</footer>
+<script>
+const quiz=[
+["Who developed the Brand Equity Model used in this simulation?",["Philip Kotler","David Aaker","Michael Porter","Kevin Keller"],1,"David Aaker developed this influential framework for understanding brand equity."],
+["Which dimension measures consumers' ability to recognise or recall a brand?",["Brand Loyalty","Perceived Quality","Brand Awareness","Proprietary Assets"],2,"Brand awareness measures recognition and recall."],
+["A customer repeatedly buys the same brand despite competitor discounts. Which dimension is demonstrated?",["Brand Loyalty","Brand Awareness","Brand Associations","Market Share"],0,"Repeat purchasing and commitment demonstrate brand loyalty."],
+["Customers believe a smartphone is reliable and durable. This reflects:",["Brand Recall","Perceived Quality","Brand Extension","Advertising Reach"],1,"Perceived quality is the customer's judgement of overall product excellence."],
+["A brand is strongly associated with sustainability and ethical sourcing. This represents:",["Brand Associations","Brand Loyalty","Price Elasticity","Distribution"],0,"Brand associations are meanings, attributes and emotions linked to a brand."],
+["Which is an example of a proprietary brand asset?",["Social media likes","A registered trademark","Customer satisfaction","Brand recall"],1,"A registered trademark is a proprietary brand asset."],
+["A company introduces a new product under an established brand name. This is:",["Brand dilution","Brand extension","Brand recall","Advertising"],1,"Brand extension uses an established brand name in a new product category."],
+["A brand has high awareness but weak customer loyalty. What should it prioritise?",["Increase awareness further","Improve customer experience and loyalty","Reduce product quality","Stop communicating"],1,"Awareness alone does not guarantee loyalty. The brand must deliver value and a consistent experience."],
+["Which action can improve perceived quality?",["Consistent product performance","Unfulfilled promises","Frequent defects","Misleading advertising"],0,"Consistent performance and credible quality signals strengthen perceived quality."],
+["What is the strategic value of strong brand equity?",["Only higher advertising expenditure","Sustainable competitive advantage and customer value","Less customer engagement","Only short-term discounts"],1,"Strong brand equity can support preference, loyalty, resilience and long-term value."]
+];
+const decisions=[
+{title:"Round 2 – Awareness Battle",scenario:"Your new healthy snack brand has excellent product quality, but only 8% of your target market recognises its name. What should you do first?",opts:["Launch targeted awareness campaigns using relevant creators and sampling","Increase the price immediately","Stop promotion and wait for word of mouth","Change the product name every month"],best:0,why:"Targeted reach, sampling and memorable brand cues can build recognition among the intended audience.",dimension:"Brand Awareness"},
+{title:"Round 3 – Quality Wars",scenario:"Customers like your product concept, but online reviews mention inconsistent quality. Which decision best protects brand equity?",opts:["Spend the entire budget on celebrity advertising","Fix quality control, communicate improvements and monitor feedback","Delete all customer comments","Offer discounts without changing the product"],best:1,why:"Perceived quality is grounded in customer experience. Correct the underlying issue before amplifying the promise.",dimension:"Perceived Quality"},
+{title:"Round 4 – Association Challenge",scenario:"You want your clothing brand to be known for responsible fashion. Which action builds the strongest association?",opts:["Use a green logo but provide no evidence","Publish credible sourcing information and demonstrate responsible practices","Copy a competitor's slogan","Change the brand colours every week"],best:1,why:"Associations become stronger when communication is supported by consistent, credible actions.",dimension:"Brand Associations"},
+{title:"Round 5 – Loyalty Arena",scenario:"A competitor offers a temporary 20% discount and some of your repeat customers are considering switching. What is the strongest response?",opts:["Permanently cut prices for everyone","Strengthen service, benefits and relevant loyalty rewards","Ignore existing customers","Make unsupported superiority claims"],best:1,why:"Meaningful customer value, service recovery and relevant rewards can reinforce loyalty without automatically starting a price war.",dimension:"Brand Loyalty"},
+{title:"Round 6 – Protect Your Brand Assets",scenario:"A rival begins using a name and visual identity confusingly similar to yours. What should your brand team do?",opts:["Ignore the issue","Review trademark protection, document the use and seek appropriate legal advice","Change the business category","Attack the rival on social media"],best:1,why:"Trademarks and other proprietary assets help protect distinctiveness. A documented, appropriate legal response is more effective than retaliation.",dimension:"Proprietary Brand Assets"}
+];
+let player="",className="",stage=0,quizAnswers={},decisionAnswers={},quizPoints=0,decisionPoints=0;
+const $=id=>document.getElementById(id);
+function updateStats(){
+ let answered=Object.keys(quizAnswers).length+Object.keys(decisionAnswers).length;
+ let score=quizPoints+decisionPoints;
+ $("liveScore").textContent=score;$("answered").textContent=answered;$("percent").textContent=Math.round(answered/15*100)+"%";
+ $("progressBar").style.width=(stage/6*100)+"%";
+ $("stagePill").textContent="ROUND "+(stage+1)+" OF 6";
+}
+$("startBtn").onclick=()=>{
+ player=$("player").value.trim();className=$("className").value.trim();
+ if(!player){alert("Please enter your student or team name.");return}
+ $("registration").classList.add("hidden");$("game").classList.remove("hidden");renderStage();
+};
+function renderStage(){
+ updateStats();$("stageContent").innerHTML="";$("stageActions").innerHTML="";
+ if(stage===0){$("stageLabel").textContent="Round 1 – Knowledge Check";
+  const qIndex=Object.keys(quizAnswers).length;
+  if(qIndex>=10){stage=1;renderStage();return}
+  const q=quiz[qIndex];$("stageContent").innerHTML=`<div class="small">Question ${qIndex+1} of 10 • 10 points</div><div class="question">${q[0]}</div>`;
+  q[1].forEach((o,i)=>{$("stageContent").innerHTML+=`<label class="option"><input type="radio" name="q" value="${i}"><span>${String.fromCharCode(65+i)}. ${o}</span></label>`});
+  $("stageActions").innerHTML='<button id="submitAnswer">Submit answer</button>';
+  $("submitAnswer").onclick=()=>{let v=document.querySelector('input[name="q"]:checked');if(!v){alert("Select an answer first.");return}
+   quizAnswers[qIndex]=+v.value;let correct=+v.value===q[2];if(correct)quizPoints+=10;
+   $("stageContent").innerHTML+=`<div class="feedback ${correct?"":"wrong"}"><b>${correct?"Correct! +10 points":"Not quite. Correct answer: "+q[1][q[2]]}</b><br>${q[3]}</div>`;
+   $("stageActions").innerHTML='<button id="continue">Continue →</button>';updateStats();
+   $("continue").onclick=()=>{if(Object.keys(quizAnswers).length===10){stage=1}renderStage()};
+  };
+ }else if(stage>=1&&stage<=5){
+  const d=decisions[stage-1],n=stage-1;$("stageLabel").textContent=d.title;
+  $("stageContent").innerHTML=`<div class="pill">${d.dimension}</div><div class="question">${d.scenario}</div><p class="small">Choose the most strategically sound response. 10 points available.</p>`;
+  d.opts.forEach((o,i)=>{$("stageContent").innerHTML+=`<label class="option"><input type="radio" name="d" value="${i}"><span>${String.fromCharCode(65+i)}. ${o}</span></label>`});
+  $("stageActions").innerHTML='<button id="submitDecision">Lock in decision</button>';
+  $("submitDecision").onclick=()=>{let v=document.querySelector('input[name="d"]:checked');if(!v){alert("Select a decision first.");return}
+   decisionAnswers[n]=+v.value;let correct=+v.value===d.best;if(correct)decisionPoints+=10;
+   $("stageContent").innerHTML+=`<div class="feedback ${correct?"":"wrong"}"><b>${correct?"Strong strategic choice! +10 points":"A better strategic choice was: "+d.opts[d.best]}</b><br>${d.why}</div>`;
+   $("stageActions").innerHTML='<button id="continue">Continue →</button>';updateStats();
+   $("continue").onclick=()=>{stage++;if(stage>5)finish();else renderStage()};
+  };
+ }
+ updateStats();
+}
+function finish(){
+ $("game").classList.add("hidden");$("result").classList.remove("hidden");
+ const total=quizPoints+decisionPoints;
+ $("finalScore").textContent=total;$("quizScore").textContent=quizPoints;$("decisionScore").textContent=decisionPoints;
+ let rank=total>=130?"Brand Equity Champion":total>=110?"Master Brand Strategist":total>=80?"Emerging Brand Leader":"Brand Strategy Learner";
+ $("rankText").textContent=rank;
+ $("resultMessage").textContent=total>=130?"Outstanding performance. You demonstrated strong command of brand equity concepts and strategic application.":total>=100?"Very good work. Review the feedback to sharpen your brand strategy decisions.":"Good effort. Revisit the five dimensions and use the feedback to strengthen your next attempt.";
+ const record={name:player,className,score:total,quiz:quizPoints,decisions:decisionPoints,rank,date:new Date().toLocaleString()};
+ let records=JSON.parse(localStorage.getItem("brandMastersResults")||"[]");records.push(record);localStorage.setItem("brandMastersResults",JSON.stringify(records));
+ renderLeaderboard();$("progressBar").style.width="100%";
+}
+function renderLeaderboard(){
+ let records=JSON.parse(localStorage.getItem("brandMastersResults")||"[]").sort((a,b)=>b.score-a.score);
+ if(!records.length){$("leaderboard").innerHTML='<p class="small">No completed attempts yet.</p>';return}
+ $("leaderboard").innerHTML='<table><thead><tr><th>Rank</th><th>Student / Team</th><th>Score</th></tr></thead><tbody>'+records.slice(0,10).map((r,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(r.name)}</td><td><b>${r.score}/150</b></td></tr>`).join("")+'</tbody></table>';
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function showCertificate(){
+ $("certCard").classList.remove("hidden");$("certName").textContent=player;$("certScore").textContent="Score: "+(quizPoints+decisionPoints)+" / 150";$("certDate").textContent=new Date().toLocaleDateString();$("certCard").scrollIntoView({behavior:"smooth"});
+}
+function downloadCSV(){
+ let records=JSON.parse(localStorage.getItem("brandMastersResults")||"[]");
+ if(!records.length){alert("No completed results in this browser yet.");return}
+ let rows=[["Student / Team","Class","Total Score","Quiz Score","Decision Score","Achievement","Date"],...records.map(r=>[r.name,r.className,r.score,r.quiz,r.decisions,r.rank,r.date])];
+ let csv=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+ let blob=new Blob([csv],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="brand_masters_class_results.csv";a.click();URL.revokeObjectURL(url);
+}
+renderLeaderboard();
+</script>
+</body>
+</html>
