@@ -152,6 +152,34 @@ const decisions=[
 {title:"Round 6 – Protect Your Brand Assets",scenario:"A rival begins using a name and visual identity confusingly similar to yours. What should your brand team do?",opts:["Ignore the issue","Review trademark protection, document the use and seek appropriate legal advice","Change the business category","Attack the rival on social media"],best:1,why:"Trademarks and other proprietary assets help protect distinctiveness. A documented, appropriate legal response is more effective than retaliation.",dimension:"Proprietary Brand Assets"}
 ];
 let player="",className="",stage=0,quizAnswers={},decisionAnswers={},quizPoints=0,decisionPoints=0;
+// Paste your deployed Google Apps Script Web App URL below.
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbztUKMw1On1N7XKiw6hF-mESVIrFHwczUoTSDkC5OjDhLZuvV9VZqjXkc0Rqh4cdXAoag/exec";
+const attemptId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ("attempt-" + Date.now() + "-" + Math.random().toString(16).slice(2));
+const attemptStartedAt = Date.now();
+function sendActivity(eventType, data={}) {
+  if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes("PASTE_YOUR_")) return;
+  const payload = {
+    attemptId, student: player, className, eventType,
+    stage: data.stage ?? stage,
+    stageName: data.stageName ?? $("stageLabel").textContent,
+    item: data.item ?? "",
+    response: data.response ?? "",
+    correct: data.correct ?? "",
+    pointsEarned: data.pointsEarned ?? 0,
+    cumulativeScore: quizPoints + decisionPoints,
+    quizScore: quizPoints,
+    decisionScore: decisionPoints,
+    elapsedSeconds: Math.round((Date.now()-attemptStartedAt)/1000),
+    details: data.details ?? ""
+  };
+  // text/plain avoids a browser CORS preflight; Apps Script records the POST.
+  fetch(APPS_SCRIPT_URL, {
+    method:"POST", mode:"no-cors",
+    headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify(payload),
+    keepalive:true
+  }).catch(err => console.warn("Activity logging issue:", err));
+}
 const $=id=>document.getElementById(id);
 function updateStats(){
  let answered=Object.keys(quizAnswers).length+Object.keys(decisionAnswers).length;
@@ -163,7 +191,7 @@ function updateStats(){
 $("startBtn").onclick=()=>{
  player=$("player").value.trim();className=$("className").value.trim();
  if(!player){alert("Please enter your student or team name.");return}
- $("registration").classList.add("hidden");$("game").classList.remove("hidden");renderStage();
+ $("registration").classList.add("hidden");$("game").classList.remove("hidden");sendActivity("START",{stage:1,stageName:"Knowledge Check"});renderStage();
 };
 function renderStage(){
  updateStats();$("stageContent").innerHTML="";$("stageActions").innerHTML="";
@@ -174,7 +202,7 @@ function renderStage(){
   q[1].forEach((o,i)=>{$("stageContent").innerHTML+=`<label class="option"><input type="radio" name="q" value="${i}"><span>${String.fromCharCode(65+i)}. ${o}</span></label>`});
   $("stageActions").innerHTML='<button id="submitAnswer">Submit answer</button>';
   $("submitAnswer").onclick=()=>{let v=document.querySelector('input[name="q"]:checked');if(!v){alert("Select an answer first.");return}
-   quizAnswers[qIndex]=+v.value;let correct=+v.value===q[2];if(correct)quizPoints+=10;
+   quizAnswers[qIndex]=+v.value;let correct=+v.value===q[2];if(correct)quizPoints+=10;sendActivity("QUIZ_ANSWER",{stage:1,stageName:"Knowledge Check",item:"Q"+(qIndex+1),response:q[1][+v.value],correct,pointsEarned:correct?10:0,details:q[0]});
    $("stageContent").innerHTML+=`<div class="feedback ${correct?"":"wrong"}"><b>${correct?"Correct! +10 points":"Not quite. Correct answer: "+q[1][q[2]]}</b><br>${q[3]}</div>`;
    $("stageActions").innerHTML='<button id="continue">Continue →</button>';updateStats();
    $("continue").onclick=()=>{if(Object.keys(quizAnswers).length===10){stage=1}renderStage()};
@@ -185,7 +213,7 @@ function renderStage(){
   d.opts.forEach((o,i)=>{$("stageContent").innerHTML+=`<label class="option"><input type="radio" name="d" value="${i}"><span>${String.fromCharCode(65+i)}. ${o}</span></label>`});
   $("stageActions").innerHTML='<button id="submitDecision">Lock in decision</button>';
   $("submitDecision").onclick=()=>{let v=document.querySelector('input[name="d"]:checked');if(!v){alert("Select a decision first.");return}
-   decisionAnswers[n]=+v.value;let correct=+v.value===d.best;if(correct)decisionPoints+=10;
+   decisionAnswers[n]=+v.value;let correct=+v.value===d.best;if(correct)decisionPoints+=10;sendActivity("DECISION",{stage:stage+1,stageName:d.title,item:d.dimension,response:d.opts[+v.value],correct,pointsEarned:correct?10:0,details:d.scenario});
    $("stageContent").innerHTML+=`<div class="feedback ${correct?"":"wrong"}"><b>${correct?"Strong strategic choice! +10 points":"A better strategic choice was: "+d.opts[d.best]}</b><br>${d.why}</div>`;
    $("stageActions").innerHTML='<button id="continue">Continue →</button>';updateStats();
    $("continue").onclick=()=>{stage++;if(stage>5)finish();else renderStage()};
@@ -201,6 +229,7 @@ function finish(){
  $("rankText").textContent=rank;
  $("resultMessage").textContent=total>=130?"Outstanding performance. You demonstrated strong command of brand equity concepts and strategic application.":total>=100?"Very good work. Review the feedback to sharpen your brand strategy decisions.":"Good effort. Revisit the five dimensions and use the feedback to strengthen your next attempt.";
  const record={name:player,className,score:total,quiz:quizPoints,decisions:decisionPoints,rank,date:new Date().toLocaleString()};
+ sendActivity("COMPLETE",{stage:6,stageName:"Completed",pointsEarned:0,details:rank});
  let records=JSON.parse(localStorage.getItem("brandMastersResults")||"[]");records.push(record);localStorage.setItem("brandMastersResults",JSON.stringify(records));
  renderLeaderboard();$("progressBar").style.width="100%";
 }
